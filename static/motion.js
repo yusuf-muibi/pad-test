@@ -143,7 +143,24 @@
   const arriving = "IntersectionObserver" in window && !calm ? new IntersectionObserver((list) => list.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("seen"); arriving.unobserve(e.target); }
   }), { rootMargin: "0px 0px -9% 0px" }) : null;
+  /* On a phone, a long part shows only its heading until somebody taps it */
+  const phone = matchMedia("(max-width: 43rem)");
+  function fold(part) {
+    const heading = part.querySelector(":scope > h2, :scope > .week-head h2");
+    if (!phone.matches || !heading || heading.querySelector(".fold")) return;
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "fold";
+    const words = document.createElement("span"); words.append(...heading.childNodes);
+    const ns = "http://www.w3.org/2000/svg", arrow = document.createElementNS(ns, "svg"), line = document.createElementNS(ns, "path");
+    arrow.setAttribute("viewBox", "0 0 12 8"); arrow.setAttribute("aria-hidden", "true");
+    [["d", "m1 1 5 5 5-5"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"]].forEach(([k, v]) => line.setAttribute(k, v));
+    arrow.append(line); button.append(words, arrow); heading.append(button);
+    const set = (open) => { part.classList.toggle("shut", !open); button.setAttribute("aria-expanded", String(open)); };
+    set(part.dataset.fold === "open");
+    button.onclick = () => set(part.classList.contains("shut"));
+  }
   function scan(place) {
+    place.querySelectorAll("[data-fold]").forEach(fold);
     place.querySelectorAll("[data-reveal]").forEach((node) => arriving ? arriving.observe(node) : node.classList.add("seen"));
     place.querySelectorAll("canvas[data-beams]:not([data-on])").forEach((c) => { c.dataset.on = "1"; beams(c); });
   }

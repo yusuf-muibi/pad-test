@@ -77,7 +77,7 @@
       const best = [...result.because].sort((a, b) => b.points - a.points).slice(0, 2);
       return el("section", { class: `try flood ${i ? "flood-b" : "flood-a"}` },
         el("h2", {}, path.name), el("p", { class: "lead" }, path.line),
-        best.length ? el("p", {}, "Because you chose: " + best.map((b) => b.text.replace(/[“”]/g, "").replace(/\.$/, "")).join("; ") + ".")
+        best.length ? el("p", { class: "big" }, "Because you chose: " + best.map((b) => b.text.replace(/[“”]/g, "").replace(/\.$/, "")).join("; ") + ".")
           : el("p", {}, "Your answers did not point here strongly, but it was the next closest."),
         el("h3", {}, "Try it for about three hours"), el("p", {}, path.tryout.name + "."),
         el("p", {}, el("a", { href: `path-${path.id}.html#try` }, `See the steps for ${path.name}`)),
@@ -93,11 +93,11 @@
     function hint() {
       const felt = load().tried || {}, both = two.map((r) => felt[r.id]);
       advice.textContent = both.every((f) => f === "no") ? "Neither felt right, and that is useful to know. Try one of the other paths below before you choose."
-        : both.every(Boolean) ? "You have tried both. Choose the one you would do again tomorrow." : "Try both before you choose. It costs you two afternoons, and a wrong turn costs more.";
+        : both.every(Boolean) ? "You have tried both. Choose the one you would do again tomorrow." : "Try both before you choose. It takes two afternoons.";
     }
     hint();
     return [el("div", { class: "opening" }, canvas(), el("h1", { tabindex: "-1" }, "Your two paths to try"),
-        el("p", { class: "lead" }, "These are the closest to your answers. They are a starting point, not a verdict about you."), advice),
+        el("p", { class: "lead big" }, "These are the closest to your answers. They are a starting point, not a verdict about you."), advice),
       el("div", { class: "versus" }, ...two.map(card)),
       el("section", { class: "section" }, el("h2", { class: "edge" }, "Did we miss something?"),
         el("p", { class: "lead edge" }, "You can choose any path. These are the other four."),
@@ -137,12 +137,15 @@
       el("label", { for: id }, `${s.text}.`),
       el("p", {}, `${helpsText[s.helps]}, about ${s.hours < 1 ? "half an hour" : s.hours === 1 ? "1 hour" : s.hours + " hours"}`,
         s.url ? ". " : null, s.url ? el("a", { href: s.url, rel: "noopener noreferrer" }, s.site) : null)); };
+    // Phones open only the first week that still has something to do
+    const now = Math.max(0, plan.weeks.findIndex((w) => w.some((s) => !done.has(s.id))));
+    const folding = (node, open) => { node.dataset.fold = open ? "open" : ""; return node; };
     const notes = Object.entries(lifeNotes).map(([k, v]) => v[answers[k]]).filter(Boolean);
     update();
     return [
       el("div", { class: "opening" }, canvas(), el("h1", { tabindex: "-1" }, `Your ${plan.days} days in ${plan.path.name}`),
         el("p", { class: "lead" }, `Finish every step by ${nice(when.end)}, and you will have ${proof}`),
-        el("p", {}, plan.days === 60 ? plan.path.promise_text.replace("Thirty days", "Sixty days at this pace").replace("After this month", "After these two months") : plan.path.promise_text),
+        el("p", { class: "big" }, plan.days === 60 ? plan.path.promise_text.replace("Thirty days", "Sixty days at this pace").replace("After this month", "After these two months") : plan.path.promise_text),
         plan.days === 60 ? el("p", {}, "You have about 5 hours a week, so each part takes two weeks. The work is the same, only slower.") : null,
         el("div", { class: "planbar screen" }, count, el("button", { type: "button", class: "quiet", onclick: () => window.print() }, "Print or save as PDF"))),
       finished,
@@ -150,13 +153,13 @@
         el("div", {}, el("p", {}, "Take work that pays, even if it is not on your path. There is no shame in it. Choose one that leaves you some evenings, and write down the date you will review it, no later than ", el("strong", {}, nice(when.ninety)), "."),
           el("p", {}, el("a", { href: "career-or-job.html" }, "Three questions to ask before you say yes")))) : null,
       notes.length ? el("ul", { class: "notes" }, ...notes.map((n) => el("li", {}, n))) : null,
-      ...plan.weeks.map((steps, i) => el("section", { class: "week" },
+      ...plan.weeks.map((steps, i) => folding(el("section", { class: "week" },
         el("div", { class: "week-head" }, el("h2", {}, plan.days === 60 ? `Weeks ${i * 2 + 1} and ${i * 2 + 2}` : `Week ${i + 1}`), el("p", {}, `${nice(when.weeks[i].from)} to ${nice(when.weeks[i].to)}`)),
-        el("ol", { class: "steps" }, ...steps.map(step)))),
-      el("div", { class: "halves thirds" }, el("section", { class: "leaf" }, el("h2", {}, "Not now"), el("p", {}, plan.path.not_now)),
-        el("section", { class: "ink" }, el("h2", {}, `By ${nice(when.ninety)}`), el("p", {}, plan.path.ninety)),
-        el("section", { class: "leaf" }, el("h2", {}, "If it feels wrong"), el("p", {}, "Give it two weeks. If you still dread it, change path. That is what the 30 days are for."),
-          el("button", { type: "button", class: "quiet screen", onclick: () => { if (confirm("Choose another path? Your ticks on this plan will be cleared.")) { save({ path: null, start: null, done: [] }); draw(true); } } }, "Choose another path"))),
+        el("ol", { class: "steps" }, ...steps.map(step))), i === now)),
+      el("div", { class: "halves thirds" }, folding(el("section", { class: "leaf" }, el("h2", {}, "Not now"), el("p", {}, plan.path.not_now))),
+        folding(el("section", { class: "ink" }, el("h2", {}, `By ${nice(when.ninety)}`), el("p", {}, plan.path.ninety))),
+        folding(el("section", { class: "leaf" }, el("h2", {}, "If it feels wrong"), el("p", {}, "Give it two weeks. If you still dread it, change path. That is what the 30 days are for."),
+          el("button", { type: "button", class: "quiet screen", onclick: () => { if (confirm("Choose another path? Your ticks on this plan will be cleared.")) { save({ path: null, start: null, done: [] }); draw(true); } } }, "Choose another path")))),
       footer()];
   }
 
