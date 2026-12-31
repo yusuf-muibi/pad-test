@@ -142,7 +142,7 @@
     return [
       el("div", { class: "opening" }, canvas(), el("h1", { tabindex: "-1" }, `Your ${plan.days} days in ${plan.path.name}`),
         el("p", { class: "lead" }, `Finish every step by ${nice(when.end)}, and you will have ${proof}`),
-        el("p", {}, plan.path.promise_text),
+        el("p", {}, plan.days === 60 ? plan.path.promise_text.replace("Thirty days", "Sixty days at this pace").replace("After this month", "After these two months") : plan.path.promise_text),
         plan.days === 60 ? el("p", {}, "You have about 5 hours a week, so each part takes two weeks. The work is the same, only slower.") : null,
         el("div", { class: "planbar screen" }, count, el("button", { type: "button", class: "quiet", onclick: () => window.print() }, "Print or save as PDF"))),
       finished,
