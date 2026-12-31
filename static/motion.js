@@ -75,7 +75,7 @@
     a.setAttribute("aria-hidden", "true"); b.setAttribute("aria-hidden", "true");
     document.body.append(b, a);
     let bx = 0, by = 0, awake = false, last = 0;
-    const pressable = "a, button, label, input, summary";
+    const pressable = "a, button, label, input, summary, select, textarea";
     function follow(now) {
       const part = ease(14, last, now); last = now;
       bx += (pointer.x - bx) * part; by += (pointer.y - by) * part;
@@ -181,7 +181,7 @@
     }
     addEventListener("wheel", (e) => {
       const notch = Math.abs(e.deltaY) >= 90 && !e.deltaX && Number.isInteger(e.deltaY);
-      if (!notch || e.ctrlKey || e.shiftKey || e.defaultPrevented || e.target.closest(".menu")) { stop(); return; }
+      if (!notch || e.ctrlKey || e.shiftKey || e.defaultPrevented || e.target.closest(".menu, textarea, select")) { stop(); return; }
       e.preventDefault();
       if (!moving) goal = scrollY;
       goal = clamp(goal + e.deltaY * 1.15, 0, root.scrollHeight - innerHeight);

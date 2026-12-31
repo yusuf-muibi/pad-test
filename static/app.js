@@ -12,19 +12,9 @@
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { blocked = true; }
     return next;
   }
-  // Text only ever goes in as text, never as HTML.
-  function el(tag, props, ...children) {
-    const node = document.createElement(tag);
-    Object.entries(props || {}).forEach(([name, value]) => {
-      if (value === false || value == null) return;
-      if (name in node && typeof value !== "string") node[name] = value; else node.setAttribute(name, value);
-    });
-    node.append(...children.filter((c) => c != null));
-    return node;
-  }
+  const { el, today } = window.PlanDom;
   const helpsText = { a: "Helps Plan A", b: "Helps Plan B", both: "Helps both" };
   const nice = (date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-  const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
   const canvas = () => { const c = el("canvas", { "aria-hidden": "true" }); c.dataset.beams = "quiet"; return c; };
   const wake = (place) => { if (window.PlanMotion) window.PlanMotion.scan(place); };
@@ -184,7 +174,7 @@
   if ($("plan")) draw(false);
   if ($("delete-all")) $("delete-all").onclick = () => {
     let gone = true;
-    try { localStorage.removeItem(KEY); } catch { gone = false; }
+    try { localStorage.removeItem(KEY); localStorage.removeItem("plan-anb-jobs"); } catch { gone = false; }
     $("deleted").textContent = gone ? "Deleted. Nothing about you is left in this browser." : "Your browser did not allow it. Clear this site's data in your browser's settings.";
   };
 })();
